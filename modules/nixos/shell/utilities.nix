@@ -2,7 +2,7 @@
 # Baseline package set for all NixOS hosts — workstations and cluster nodes.
 # Every entry carries an inline comment describing its purpose.
 
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 {
   environment.systemPackages = with pkgs; [
@@ -81,7 +81,7 @@
     file            # File type identification
     man-db          # Manual page reader
     tldr            # Simplified man pages
-    neofetch        # System info banner
+    (if lib.versionAtLeast lib.version "26.05" then fastfetch else neofetch) # System info banner
 
     # --- Containerization & Kubernetes ---
     kubectl         # Kubernetes CLI

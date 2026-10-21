@@ -6,7 +6,7 @@ Personal NixOS config repo. Declarative, reproducible Linux system.
 
 - **Owner**: Peter Marks (eaglerock)
 - **System**: ThinkPad X1 Carbon laptop (hostname: `silicon`)
-- **NixOS Version**: 25.11 (stable)
+- **NixOS Version**: Workstation configuration targets 26.05; cluster remains pinned to 25.11
 - **Desktop Environment**: i3 window manager
 - **Theme**: Gruvbox Dark (consistent across all components)
 
@@ -43,7 +43,10 @@ assets/             # Wallpapers, images
 
 3. **Home-manager integration**: User env via home-manager, integrated into NixOS config.
 
-4. **Stable only**: All packages from stable (25.11); no unstable input. Re-add one only if a package genuinely needs it. Fast-moving vendor CLIs (Claude Code, Codex) self-install into `~/.local/bin` via nix-ld instead.
+4. **Stable only**: Workstations use the separate 26.05 nixpkgs/Home Manager inputs; cluster inputs remain pinned. No direct unstable input. Fast-moving vendor CLIs (Claude Code, Codex) self-install into `~/.local/bin` via nix-ld instead.
+
+Workstation upgrade procedure and review gates: `docs/workstation-upgrade.md`.
+Use `make update INPUTS="nixpkgs-workstation home-manager-workstation"` for workstation updates.
 
 5. **Gruvbox everywhere**: Use `modules/home/colors.nix` for color values.
 

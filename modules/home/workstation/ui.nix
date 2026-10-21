@@ -4,6 +4,7 @@
   # GTK theming - applies Gruvbox consistently to GTK apps
   gtk = {
     enable = true;
+    gtk4.theme = config.gtk.theme;
 
     theme = {
       name = "Gruvbox-Dark";  # Must match exactly what the package provides

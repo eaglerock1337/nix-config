@@ -82,8 +82,8 @@ local-dry: ## Dry-run NixOS config for local host
 local-switch: ## Apply NixOS config for local host
 	sudo nixos-rebuild switch --flake .#$$(hostname)
 
-update: ## Update all flake inputs
-	nix flake update $(NIX_FLAGS)
+update: ## Update flake inputs (all by default; INPUTS="name ..." to select)
+	nix flake update $(NIX_FLAGS) $(INPUTS)
 
 ##@Cluster
 dry-run: ## Dry-run toplevel for cluster host (HOST=)

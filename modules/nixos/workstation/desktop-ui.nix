@@ -21,7 +21,7 @@
     rofi-power-menu
     picom
     xterm
-    xfce.thunar
+    thunar
     dunst
     nnn
 
@@ -53,7 +53,7 @@
     seahorse       # GNOME keyring manager
     libsecret      # GNOME keyring CLI (secret-tool)
     libnotify
-    xorg.xkill
+    xkill
 
     # GTK & Theming
     gnome-tweaks
@@ -78,7 +78,8 @@
       lightdm = {
         enable = true;
         background = ./. + "/../../../assets/login.png";
-        greeters.enso = {
+        # Enso is marked broken in 26.05; keep LightDM with its GTK greeter.
+        greeters.gtk = {
           enable = true;
           theme = {
             name = "Gruvbox-Dark";

@@ -3,6 +3,10 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
     home-manager.url = "github:nix-community/home-manager/release-25.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    # Upgrade workstations independently of the cluster and provisioning tools.
+    nixpkgs-workstation.url = "github:nixos/nixpkgs/nixos-26.05";
+    home-manager-workstation.url = "github:nix-community/home-manager/release-26.05";
+    home-manager-workstation.inputs.nixpkgs.follows = "nixpkgs-workstation";
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
     nixos-hardware.url = "github:nixos/nixos-hardware/master";
     disko.url = "github:nix-community/disko";
@@ -13,7 +17,7 @@
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, home-manager, nixos-raspberrypi, nixos-hardware, disko, nixos-anywhere, sops-nix, ... } @ inputs:
+  outputs = { self, nixpkgs, home-manager, nixpkgs-workstation, home-manager-workstation, nixos-raspberrypi, nixos-hardware, disko, nixos-anywhere, sops-nix, ... } @ inputs:
   let
     system = "x86_64-linux";
 
@@ -33,13 +37,17 @@
     inherit (hlc) mkHlcNode mkHlcProvision mkSdImages pi4Hosts pi5Hosts;
   in {
     nixosConfigurations = {
-      silicon = nixpkgs.lib.nixosSystem {
+      silicon = nixpkgs-workstation.lib.nixosSystem {
         inherit system;
-        specialArgs = { inherit self nixpkgs home-manager operatorPubkeys; };
+        specialArgs = {
+          inherit self operatorPubkeys;
+          nixpkgs = nixpkgs-workstation;
+          home-manager = home-manager-workstation;
+        };
         modules = [
           ./hosts/silicon/configuration.nix
 
-          home-manager.nixosModules.home-manager
+          home-manager-workstation.nixosModules.home-manager
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
@@ -50,13 +58,17 @@
         ];
       };
 
-      gibson = nixpkgs.lib.nixosSystem {
+      gibson = nixpkgs-workstation.lib.nixosSystem {
         inherit system;
-        specialArgs = { inherit self nixpkgs home-manager operatorPubkeys; };
+        specialArgs = {
+          inherit self operatorPubkeys;
+          nixpkgs = nixpkgs-workstation;
+          home-manager = home-manager-workstation;
+        };
         modules = [
           ./hosts/gibson/configuration.nix
 
-          home-manager.nixosModules.home-manager
+          home-manager-workstation.nixosModules.home-manager
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
