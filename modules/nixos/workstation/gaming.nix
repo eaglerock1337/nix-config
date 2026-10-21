@@ -4,7 +4,15 @@
 
 { lib, config, pkgs, ... }:
 
-{
+let
+  technicLauncher = pkgs.writeShellScriptBin "technic-launcher" ''
+    # Tekkit's bundled Java and LWJGL need the Steam runtime plus Xxf86vm.
+    exec ${pkgs.steam-run}/bin/steam-run ${pkgs.coreutils}/bin/env \
+      LD_LIBRARY_PATH="${lib.makeLibraryPath [ pkgs.xorg.libXxf86vm ]}" \
+      PATH="${lib.makeBinPath [ pkgs.jre ]}:$PATH" \
+      "$HOME/.technic/technic-launcher" "$@"
+  '';
+in {
   imports = [ ];
 
   environment.systemPackages = with pkgs; [
@@ -19,6 +27,15 @@
     protontricks
     protonup-ng     # GUI for installing/updating Proton versions (including GE)
     steam-run
+    technicLauncher
+    (pkgs.makeDesktopItem {
+      name = "technic-launcher";
+      desktopName = "Technic Launcher";
+      exec = "${technicLauncher}/bin/technic-launcher";
+      icon = "applications-games";
+      categories = [ "Game" ];
+      keywords = [ "Minecraft" "Tekkit" ];
+    })
     vulkan-tools
   ];
 
