@@ -32,6 +32,7 @@
     gimp3-with-plugins
     rpi-imager
     arandr
+    speedtest-cli
 
     # Multimedia
     vlc
