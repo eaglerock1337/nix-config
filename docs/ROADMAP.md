@@ -123,5 +123,5 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
 | 0003 | Secrets: sops-nix and age, host keys, the boundary between nix-config and the cluster repos, SealedSecrets/ESO in-cluster |
 | 0004 | Ecto-1 bring-up: hardware, network, disks, Longhorn, repo layout |
 | 0005 | DR strategy: etcd snapshots, Longhorn backups, rebuild-from-git drill |
-| 0006 | UniFi network config: audit VLANs, L3 routing, inter-VLAN policy (VLAN 1/42/50/52), VLAN 1 → 42 migration; safe BMC access from silicon/gibson (mgmt VLAN vs. allowlist vs. bastion/WireGuard); decide whether to manage it as code |
+| 0006 | UniFi network config: audit VLANs, L3 routing, inter-VLAN policy (VLAN 1/42/50/52), VLAN 1 → 42 migration; LOM VLAN 60 `10.23.60.0/24` for BMCs (main network allowed, production VLANs 50/52 denied; egon's BMC moves from interim `10.23.52.115`), later a bastion/WireGuard; decide whether to manage it as code |
 | 0007 | Internal DNS fleet: ~3 identical NixOS Pi 3 nodes on VLAN 42 (filtering, authoritative internal zones, recursion, NTP); one VRRP VIP on VLAN 42 that all VLANs reach via firewall rules (decided) |

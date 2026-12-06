@@ -211,13 +211,18 @@ then a single nixos-anywhere run.**
   change if the nodes later move to 10G.
 - Static addressing makes egon independent of where DHCP for VLAN 52 lives,
   and matches the explicit-IP style HLC uses.
-- **Accepted risk (revisit in 0006)**: the BMCs share VLAN 52 with workloads.
-  - Inter-VLAN firewall rules can't filter traffic inside VLAN 52, so anything
-    running on the nodes can reach the BMCs at L2.
-  - The operator needs BMC access from silicon and gibson. 0006 decides how:
-    a dedicated mgmt VLAN, an allowlist, or a bastion.
-  - If 0006 picks a mgmt VLAN, the `.x5` BMC addresses move and nothing else in
-    this doc changes.
+- **BMC / LOM**: the end state is a dedicated **LOM VLAN 60,
+  `10.23.60.0/24`** (operator, 2026-12-06).
+  - The main network (VLAN 1, later 42) can reach it; the production VLANs
+    (50, 52) cannot.
+  - BMCs keep their last octet there, so egon's becomes `10.23.60.115`.
+  - Only the BMC port is on VLAN 60. Node data ports never are.
+- **Interim (provisioning)**: the BMC sits on VLAN 52 at `.115`, with the main
+  network allowed in on 443 and 623/udp.
+  - Accepted risk: until the move, anything on the nodes can reach the BMC at
+    L2.
+  - The move to VLAN 60 is a 0006 task. It changes only the BMC address and
+    nothing in Nix.
 - **Resolvers**: `10.23.1.120` (pihole, VLAN 1, moving to VLAN 42 later),
   then the UDM (`10.23.1.1`; the UDM answers on `.1` of each VLAN it routes). Both are
   reached through firewall holes from VLAN 52.
@@ -288,13 +293,18 @@ Non-target hosts that must not change (hard rule 2): `silicon`, `gibson`,
 after every phase. On the HLC hosts, ignore only the known initrd-secrets trio.
 
 0. **Hardware commissioning** (manual, no repo change)
+   - First power-on uses a local console (monitor and keyboard). Check that it
+     POSTs and that all four DIMMs are seen, then enter BIOS.
    - BMC:
-     - Give it a static `10.23.52.115` on VLAN 52, unreachable from other VLANs.
+     - Give it a static `10.23.52.115` (interim, VLAN 52).
+     - Change the factory password.
+     - Disable IPMI cipher 0 and any discovery services you don't use.
+     - Confirm it uses the dedicated MGMT port, not NC-SI shared over LAN1.
      - Update the BIOS/BMC firmware so the 9900X is supported.
      - Set a PPT/Eco limit: the 9900X's 120 W TDP means roughly 162 W PPT, and
        the A45 cooler is rated for 145 W.
-   - Boot any live ISO via virtual media and run the enumeration list from
-     handoff §5.
+   - Verify BMC web/KVM access from silicon or gibson, then boot any live ISO
+     through BMC virtual media and run the enumeration list from handoff §5.
    - Verify: all four DIMMs trained (`dmidecode`), NVMe link Gen5 x4
      (`lspci -vv`), temperatures stable under `stress-ng`.
    - Rollback: n/a.
