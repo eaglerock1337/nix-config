@@ -106,17 +106,13 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
     internal zones (split-horizon `marks.dev` / `eagleworld.net`), Knot, NSD
     or CoreDNS. For recursion, unbound. Plus external-dns from the clusters
     (RFC2136) and chrony.
-  - **Reaching it from every VLAN, two options to compare**:
-    - (a) Nodes stay on VLAN 42 only. A keepalived/VRRP VIP floats between
-      them, and each VLAN gets a firewall hole to `VIP:53`. VLAN isolation
-      stays intact. Drops 0004's per-VLAN `.10` idea, so clients use the
-      VIP instead.
-    - (b) Nodes are trunked into every VLAN, with a VRRP `.10` in each. This
-      keeps per-VLAN `.10`, but every DNS box becomes multi-homed across all
-      VLANs, so forwarding must be hard-off. It's also a lateral-movement
-      path.
-    - Gateway DNAT doesn't help for an in-subnet `.10`: clients ARP for it
-      locally, and the switch-routed VLAN 52 has no NAT at all.
+  - **Reachability (decided 2026-12-06, option a)**:
+    - Nodes stay on VLAN 42 only, and a keepalived/VRRP VIP floats between
+      them.
+    - Every VLAN's DHCP hands out the VIP, and the firewall allows port 53 to
+      the fleet's addresses. No NAT, no per-VLAN DNS IP, VLAN isolation intact.
+    - Rejected: trunking the fleet into every VLAN, which makes each box a
+      multi-homed path between VLANs.
 
 ## Candidate design docs
 
@@ -128,4 +124,4 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
 | 0004 | Ecto-1 bring-up: hardware, network, disks, Longhorn, repo layout |
 | 0005 | DR strategy: etcd snapshots, Longhorn backups, rebuild-from-git drill |
 | 0006 | UniFi network config: audit VLANs, L3 routing, inter-VLAN policy (VLAN 1/42/50/52), VLAN 1 → 42 migration; decide whether to manage it as code |
-| 0007 | Internal DNS fleet: ~3 identical NixOS Pi 3 nodes on VLAN 42 (filtering, authoritative internal zones, recursion, NTP); HA via VRRP; reachability per VLAN, either one VIP or a per-VLAN `.10` (see Cross-cutting) |
+| 0007 | Internal DNS fleet: ~3 identical NixOS Pi 3 nodes on VLAN 42 (filtering, authoritative internal zones, recursion, NTP); one VRRP VIP on VLAN 42 that all VLANs reach via firewall rules (decided) |

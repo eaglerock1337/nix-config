@@ -191,7 +191,6 @@ then a single nixos-anywhere run.**
   | Address | Use |
   |---------|-----|
   | `.1` | gateway (Switch Pro L3) |
-  | `.10` | VLAN-local DNS service IP (reserved; 0007 may replace it with one VIP on VLAN 42) |
   | `.100`–`.109` | cluster-wide: `.100` k8s API VIP, the rest for LB/ingress (k8s doc) |
   | `.110` | egon: primary (bond) |
   | `.111` | egon: second NIC, if it ever gets its own address |
@@ -217,12 +216,11 @@ then a single nixos-anywhere run.**
 - **Resolvers**: `10.23.1.120` (pihole, VLAN 1, moving to VLAN 42 later),
   then the UDM (`10.23.1.1`; the UDM answers on `.1` of each VLAN it routes). Both are
   reached through firewall holes from VLAN 52.
-  - When `.10` exists it goes first, with these as fallbacks. A pihole move
-    then never touches Nix.
-  - `.10` can't simply be DNAT'd: it sits inside VLAN 52's subnet, so clients
-    ARP for it locally and the packets never reach a router. Something on
-    VLAN 52 has to own it. Internal DNS design 0007 decides whether a
-    per-VLAN `.10` exists, or every VLAN uses one VIP on VLAN 42.
+  - Once the 0007 DNS fleet exists, its VRRP VIP on VLAN 42 goes first and
+    these become fallbacks. The firewall allows port 53 to the fleet's
+    addresses (operator, 2026-12-06). There is no per-VLAN DNS IP and no NAT.
+  - The resolver list is a single option in the Ecto module, so the fleet
+    cutover and the pihole move are one-line changes.
   - Nodes must never depend on an in-cluster DNS service for their own boot.
 - **Names**: the host's primary FQDN is `egon.eagleworld.net`
   (`networking.domain`; the Makefile uses it).
@@ -340,8 +338,8 @@ Resolved 2026-12-06:
 - SATA: two independent Longhorn disks, replica 2.
 - Backups: short term, a SATA-class volume; off-prem, Backblaze B2 (pencilled
   in), encrypted client-side.
-- Resolver: pihole `10.23.1.120`, then the UDM. The per-VLAN `.10` DNS IP goes
-  to 0007.
+- Resolver: pihole `10.23.1.120`, then the UDM. Later the 0007 fleet VIP on
+  VLAN 42 goes first (option a: no per-VLAN IP, no NAT).
 - Names: `egon.eagleworld.net` primary, `egon.marks.dev` alias. Services choose
   a domain by purpose.
 - Switch: all cluster ports on the Pro 48, native VLAN 52, with per-node LACP
