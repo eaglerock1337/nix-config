@@ -1,6 +1,6 @@
 # 0004: Ecto-1 bring-up — egon.eagleworld.net
 
-- **Status**: Draft
+- **Status**: Accepted
 - **Date**: 2026-12-06
 - **Scope**: new host `egon` (Ecto-1 node 1); new Ecto-1 GitOps repo; nix-config `flake.nix`, `hosts/`, `lib/`
 
@@ -124,7 +124,6 @@ backup tooling belong to the k8s cluster-management doc (candidate 0002).
 
 ## Decision
 
-_Proposed, pending operator choices on the open questions._
 
 **1. Flake composition: a parallel Ecto module with no new inputs.**
 - `egon = nixpkgs.lib.nixosSystem { … }` in `flake.nix`, built from:

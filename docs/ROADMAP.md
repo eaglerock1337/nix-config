@@ -74,7 +74,7 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
 
 - Hardware purchased. It starts as a single node and grows to at most 4.
 - It gets its own GitOps repo (TBD) and its own ArgoCD, using the same provisioning pattern as HLC.
-- Design: [0004](design/0004-ecto-1-egon.md) (Draft, in review). It covers egon
+- Design: [0004](design/0004-ecto-1-egon.md) (Accepted 2026-12-06). It covers egon
   from bare metal to the HLC end state, with k3s installed and stopped.
 - Hardware: [handoff](ecto-1-hardware-handoff.md) plus the operator-confirmed
   purchases in 0004. The HBA is in transit, so the SATA SSDs come online
