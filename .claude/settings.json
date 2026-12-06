@@ -1,13 +1,17 @@
 {
+  "agent": "nixy-boi",
   "permissions": {
     "allow": [
-      "Bash(make help*)",
-      "Bash(make build*)",
-      "Bash(make silicon-dry*)",
-      "Bash(make dry-run*)",
-      "Bash(make smoke-test*)",
-      "Bash(make ip*)",
-      "Bash(make update)"
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git status*)",
+      "Bash(make build *)",
+      "Bash(make dry-run *)",
+      "Bash(make flake-check)",
+      "Bash(make help)",
+      "Bash(make ip *)",
+      "Bash(make local-dry)",
+      "Bash(make smoke-test *)"
     ]
   }
 }

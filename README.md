@@ -2,6 +2,9 @@
 
 My collection of Nix config files.
 
+Working with AI agents here? Start with [AGENTS.md](AGENTS.md) and the
+[cheat sheet](docs/CHEATSHEET.md). Status and plans: [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## quickstart
 
 - Install NixOS
