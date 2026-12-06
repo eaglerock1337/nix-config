@@ -15,4 +15,4 @@ storage backend. Routine changes don't need one.
 
 | # | Title | Status |
 |---|-------|--------|
-| — | *(none yet; candidates are listed in [ROADMAP](../ROADMAP.md))* | |
+| [0004](0004-ecto-1-egon.md) | Ecto-1 bring-up: egon.eagleworld.net | Draft |
