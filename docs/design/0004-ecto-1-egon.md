@@ -191,7 +191,7 @@ then a single nixos-anywhere run.**
   | Address | Use |
   |---------|-----|
   | `.1` | gateway (Switch Pro L3) |
-  | `.10` | VLAN-local DNS service IP (fronts pihole; design in 0007) |
+  | `.10` | VLAN-local DNS service IP (reserved; 0007 may replace it with one VIP on VLAN 42) |
   | `.100`–`.109` | cluster-wide: `.100` k8s API VIP, the rest for LB/ingress (k8s doc) |
   | `.110` | egon: primary (bond) |
   | `.111` | egon: second NIC, if it ever gets its own address |
@@ -221,7 +221,8 @@ then a single nixos-anywhere run.**
     then never touches Nix.
   - `.10` can't simply be DNAT'd: it sits inside VLAN 52's subnet, so clients
     ARP for it locally and the packets never reach a router. Something on
-    VLAN 52 has to own it. Internal DNS design 0007 decides what.
+    VLAN 52 has to own it. Internal DNS design 0007 decides whether a
+    per-VLAN `.10` exists, or every VLAN uses one VIP on VLAN 42.
   - Nodes must never depend on an in-cluster DNS service for their own boot.
 - **Names**: the host's primary FQDN is `egon.eagleworld.net`
   (`networking.domain`; the Makefile uses it).

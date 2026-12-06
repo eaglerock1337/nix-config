@@ -89,6 +89,34 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
 - **Secrets**: sops-nix is a flake input but unused. Using it would close W-002 and W-012 (signing key). Cluster secrets most likely live in each cluster repo.
 - **Task runner**: the operator wants `just`. Decide whether to migrate the Makefile or run both side by side.
 - **DR runbooks**: per cluster, in each cluster repo. This repo's `make recover*` targets cover node-level recovery.
+- **Internal DNS fleet** (candidate 0007; operator idea, 2026-12-06):
+  - **Shape**: about 3 identical NixOS nodes on the permanent main network
+    (VLAN 42), outside the rack (closet via conduit). Each one does
+    filtering, internal zones, and other DNS-like services such as NTP.
+    Redundancy comes from multiple physical hosts, all configured
+    declaratively.
+  - **Hardware**: spare Pi 3s (1 GB RAM; 3B is 100 Mbit, 3B+ about 300 Mbit,
+    which is plenty for DNS). They boot from SD, so the OS should be
+    read-mostly with logs in RAM. Today's pihole Pi 4 could join the fleet or
+    retire.
+  - **Stack to evaluate**: per node, a filtering resolver, an authoritative
+    server for internal zones, and a recursive resolver. For the filter, Blocky
+    is stateless and config-only, so identical nodes need no gravity sync;
+    the alternatives are AdGuard Home and the NixOS pihole module. For the
+    internal zones (split-horizon `marks.dev` / `eagleworld.net`), Knot, NSD
+    or CoreDNS. For recursion, unbound. Plus external-dns from the clusters
+    (RFC2136) and chrony.
+  - **Reaching it from every VLAN, two options to compare**:
+    - (a) Nodes stay on VLAN 42 only. A keepalived/VRRP VIP floats between
+      them, and each VLAN gets a firewall hole to `VIP:53`. VLAN isolation
+      stays intact. Drops 0004's per-VLAN `.10` idea, so clients use the
+      VIP instead.
+    - (b) Nodes are trunked into every VLAN, with a VRRP `.10` in each. This
+      keeps per-VLAN `.10`, but every DNS box becomes multi-homed across all
+      VLANs, so forwarding must be hard-off. It's also a lateral-movement
+      path.
+    - Gateway DNAT doesn't help for an in-subnet `.10`: clients ARP for it
+      locally, and the switch-routed VLAN 52 has no NAT at all.
 
 ## Candidate design docs
 
@@ -100,4 +128,4 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
 | 0004 | Ecto-1 bring-up: hardware, network, disks, Longhorn, repo layout |
 | 0005 | DR strategy: etcd snapshots, Longhorn backups, rebuild-from-git drill |
 | 0006 | UniFi network config: audit VLANs, L3 routing, inter-VLAN policy (VLAN 1/42/50/52), VLAN 1 → 42 migration; decide whether to manage it as code |
-| 0007 | Internal DNS: own authoritative server for internal `marks.dev` / `eagleworld.net` (split-horizon), with pihole kept for filtering; per-VLAN DNS service IP (`.10`); records as code, maybe external-dns from the clusters; candidate hosts: 2–3 spare Pi 3s outside the rack (closet via conduit), alongside pihole |
+| 0007 | Internal DNS fleet: ~3 identical NixOS Pi 3 nodes on VLAN 42 (filtering, authoritative internal zones, recursion, NTP); HA via VRRP; reachability per VLAN, either one VIP or a per-VLAN `.10` (see Cross-cutting) |
