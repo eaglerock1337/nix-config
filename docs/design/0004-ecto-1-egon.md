@@ -211,8 +211,13 @@ then a single nixos-anywhere run.**
   change if the nodes later move to 10G.
 - Static addressing makes egon independent of where DHCP for VLAN 52 lives,
   and matches the explicit-IP style HLC uses.
-- **Accepted risk**: the BMCs share VLAN 52 with workloads. Keep the BMC web UI
-  and IPMI unreachable from other VLANs.
+- **Accepted risk (revisit in 0006)**: the BMCs share VLAN 52 with workloads.
+  - Inter-VLAN firewall rules can't filter traffic inside VLAN 52, so anything
+    running on the nodes can reach the BMCs at L2.
+  - The operator needs BMC access from silicon and gibson. 0006 decides how:
+    a dedicated mgmt VLAN, an allowlist, or a bastion.
+  - If 0006 picks a mgmt VLAN, the `.x5` BMC addresses move and nothing else in
+    this doc changes.
 - **Resolvers**: `10.23.1.120` (pihole, VLAN 1, moving to VLAN 42 later),
   then the UDM (`10.23.1.1`; the UDM answers on `.1` of each VLAN it routes). Both are
   reached through firewall holes from VLAN 52.
