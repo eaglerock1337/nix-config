@@ -74,7 +74,14 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
 
 - Hardware purchased. It starts as a single node and grows to at most 4.
 - It gets its own GitOps repo (TBD) and its own ArgoCD, using the same provisioning pattern as HLC.
-- Hardware details, node naming and IP plan: TBD. Capture them in design doc 0004.
+- Design: [0004](design/0004-ecto-1-egon.md) (Accepted 2026-12-06). It covers egon
+  from bare metal to the HLC end state, with k3s installed and stopped.
+- Hardware: [handoff](ecto-1-hardware-handoff.md) plus the operator-confirmed
+  purchases in 0004. The HBA is in transit, so the SATA SSDs come online
+  later.
+- Network: VLAN 52 `10.23.52.0/24`, routed by the Switch Pro 48. Nodes get
+  blocks of ten from `.110` (egon), `.120` (peter), `.130` (ray) and `.140`
+  (winston). Cluster-wide addresses start at `.100`.
 
 ## Cross-cutting
 
@@ -82,6 +89,30 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
 - **Secrets**: sops-nix is a flake input but unused. Using it would close W-002 and W-012 (signing key). Cluster secrets most likely live in each cluster repo.
 - **Task runner**: the operator wants `just`. Decide whether to migrate the Makefile or run both side by side.
 - **DR runbooks**: per cluster, in each cluster repo. This repo's `make recover*` targets cover node-level recovery.
+- **Internal DNS fleet** (candidate 0007; operator idea, 2026-12-06):
+  - **Shape**: about 3 identical NixOS nodes on the permanent main network
+    (VLAN 42), outside the rack (closet via conduit). Each one does
+    filtering, internal zones, and other DNS-like services such as NTP.
+    Redundancy comes from multiple physical hosts, all configured
+    declaratively.
+  - **Hardware**: spare Pi 3s (1 GB RAM; 3B is 100 Mbit, 3B+ about 300 Mbit,
+    which is plenty for DNS). They boot from SD, so the OS should be
+    read-mostly with logs in RAM. Today's pihole Pi 4 could join the fleet or
+    retire.
+  - **Stack to evaluate**: per node, a filtering resolver, an authoritative
+    server for internal zones, and a recursive resolver. For the filter, Blocky
+    is stateless and config-only, so identical nodes need no gravity sync;
+    the alternatives are AdGuard Home and the NixOS pihole module. For the
+    internal zones (split-horizon `marks.dev` / `eagleworld.net`), Knot, NSD
+    or CoreDNS. For recursion, unbound. Plus external-dns from the clusters
+    (RFC2136) and chrony.
+  - **Reachability (decided 2026-12-06, option a)**:
+    - Nodes stay on VLAN 42 only, and a keepalived/VRRP VIP floats between
+      them.
+    - Every VLAN's DHCP hands out the VIP, and the firewall allows port 53 to
+      the fleet's addresses. No NAT, no per-VLAN DNS IP, VLAN isolation intact.
+    - Rejected: trunking the fleet into every VLAN, which makes each box a
+      multi-homed path between VLANs.
 
 ## Candidate design docs
 
@@ -92,3 +123,5 @@ Phases 1–2 of the old spec 002 are done: scaffold and repo restructure. What's
 | 0003 | Secrets: sops-nix and age, host keys, the boundary between nix-config and the cluster repos, SealedSecrets/ESO in-cluster |
 | 0004 | Ecto-1 bring-up: hardware, network, disks, Longhorn, repo layout |
 | 0005 | DR strategy: etcd snapshots, Longhorn backups, rebuild-from-git drill |
+| 0006 | UniFi network config: audit VLANs, L3 routing, inter-VLAN policy (VLAN 1/42/50/52), VLAN 1 → 42 migration; LOM VLAN 60 `10.23.60.0/24` for BMCs (main network allowed, production VLANs 50/52 denied; egon's BMC moves from interim `10.23.52.115`), later a bastion/WireGuard; decide whether to manage it as code |
+| 0007 | Internal DNS fleet: ~3 identical NixOS Pi 3 nodes on VLAN 42 (filtering, authoritative internal zones, recursion, NTP); one VRRP VIP on VLAN 42 that all VLANs reach via firewall rules (decided) |
