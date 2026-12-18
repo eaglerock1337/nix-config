@@ -6,7 +6,10 @@
 { pkgs, ... }:
 
 {
-  imports = [ ./common.nix ];
+  imports = [
+    ./common.nix
+    ./workstation/arduino.nix
+  ];
 
   # Cross-compile aarch64 via qemu when cache misses occur (cluster image builds).
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
