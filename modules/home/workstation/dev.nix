@@ -36,6 +36,7 @@ in {
     direnv
     gh      # GitHub CLI
 
+    jdk
   ];
 
   # Optional: configure environment variables

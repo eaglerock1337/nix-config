@@ -17,6 +17,7 @@
         davidanson.vscode-markdownlint
         ms-kubernetes-tools.vscode-kubernetes-tools
         golang.go
+        sumneko.lua
         github.copilot
         ms-azuretools.vscode-docker
         ms-vscode.cpptools
